@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Reco Scholoarship Test</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header class="topbar">
+<div class="brand">Reco Test</div>
+<div class="timer" id="timer">60:00</div>
+</header>
+
+
+<main class="container">
+<!-- Step 1: Student Details / Login -->
+<section id="registerSection" class="card">
+<h2>Register to Start Test</h2>
+<form id="registerForm" autocomplete="off">
+<div class="grid-2">
+<div class="form-group">
+<label for="name">Full Name</label>
+<input type="text" id="name" required />
+</div>
+<div class="form-group">
+<label for="email">Email</label>
+<input type="email" id="email" required />
+</div>
+<div class="form-group">
+<label for="mobile">Mobile</label>
+<input type="tel" id="mobile" pattern="[0-9]{10}" maxlength="10" required />
+</div>
+<div class="form-group">
+<label for="roll">PSID / Roll (optional)</label>
+<input type="text" id="roll" />
+</div>
+</div>
+<div class="form-group">
+<label><input type="checkbox" id="agree" required /> I confirm this test will be attempted without unfair means.</label>
+</div>
+<button class="btn primary" type="submit">Go Fullscreen & Start</button>
+<p class="muted sm">High-security mode: tab switching, exiting fullscreen, or copy/paste attempts are logged and may auto-submit the test.</p>
+</form>
+</section>
+
+
+<!-- Step 2: Test UI -->
+<section id="testSection" class="hidden">
+<div class="layout">
+<aside class="sidebar">
+<div class="panel">
+<h3>Subjects</h3>
+<div class="chips" id="subjectChips"></div>
+</div>
+<div class="panel">
+<h3>Questions</h3>
+<div class="palette" id="palette"></div>
+<div class="legend">
+<span class="dot answered"></span> Answered
+<span class="dot current"></span> Current
+<span class="dot not-visited"></span> Not visited
+</div>
+</div>
+<div class="panel">
+<button id="submitBtn" class="btn danger full">Submit Test</button>
+<p id="violationInfo" class="muted xs">Security Violations: 0</p>
+</div>
+</aside>
+
+
+<section class="workspace">
+<div class="qhead">
+<div id="qMeta"></div>
+<div class="qnav">
+<button id="prevBtn" class="btn">Prev</button>
+<button id="nextBtn" class="btn">Next</button>
+</div>
+</div>
+<div id="questionBox" class="card"></div>
+</section>
+</div>
+</section>
+
+
+<!-- Step 3: Result -->
+<section id="resultSection" class="card hidden">
+<h2>Test Submitted</h2>
+<div id="resultSummary"></div>
+<div class="actions">
+<a id="reviewBtn" class="btn" href="#" onclick="window.print();return false;">Print / Save PDF</a>
+</div>
+</section>
+</main>
+
+
+<script src="app.js"></script>
+</body>
+</html>
+</html>

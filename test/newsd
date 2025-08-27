@@ -1,0 +1,587 @@
+<!--
+Project: JEE Class 12 MCQ Test — 100 Questions (Physics, Chemistry, Maths)
+Files included below. Copy each section into a file with the indicated name.
+
+============================================================
+FILE: index.html
+============================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JEE Class 12 MCQ Test (100 Q)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">JEE MCQ Test</div>
+    <div class="timer" id="timer">60:00</div>
+  </header>
+
+  <main class="container">
+    <!-- Step 1: Student Details / Login -->
+    <section id="registerSection" class="card">
+      <h2>Register to Start Test</h2>
+      <form id="registerForm" autocomplete="off">
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" required />
+          </div>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" required />
+          </div>
+          <div class="form-group">
+            <label for="mobile">Mobile</label>
+            <input type="tel" id="mobile" pattern="[0-9]{10}" maxlength="10" required />
+          </div>
+          <div class="form-group">
+            <label for="roll">PSID / Roll (optional)</label>
+            <input type="text" id="roll" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label><input type="checkbox" id="agree" required /> I confirm this test will be attempted without unfair means.</label>
+        </div>
+        <button class="btn primary" type="submit">Go Fullscreen & Start</button>
+        <p class="muted sm">High-security mode: tab switching, exiting fullscreen, or copy/paste attempts are logged and may auto-submit the test.</p>
+      </form>
+    </section>
+
+    <!-- Step 2: Test UI -->
+    <section id="testSection" class="hidden">
+      <div class="layout">
+        <aside class="sidebar">
+          <div class="panel">
+            <h3>Subjects</h3>
+            <div class="chips" id="subjectChips"></div>
+          </div>
+          <div class="panel">
+            <h3>Questions</h3>
+            <div class="palette" id="palette"></div>
+            <div class="legend">
+              <span class="dot answered"></span> Answered
+              <span class="dot current"></span> Current
+              <span class="dot not-visited"></span> Not visited
+            </div>
+          </div>
+          <div class="panel">
+            <button id="submitBtn" class="btn danger full">Submit Test</button>
+            <p id="violationInfo" class="muted xs">Security Violations: 0</p>
+          </div>
+        </aside>
+
+        <section class="workspace">
+          <div class="qhead">
+            <div id="qMeta"></div>
+            <div class="qnav">
+              <button id="prevBtn" class="btn">Prev</button>
+              <button id="nextBtn" class="btn">Next</button>
+            </div>
+          </div>
+          <div id="questionBox" class="card"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- Step 3: Result -->
+    <section id="resultSection" class="card hidden">
+      <h2>Test Submitted</h2>
+      <div id="resultSummary"></div>
+      <div class="actions">
+        <a id="reviewBtn" class="btn" href="#" onclick="window.print();return false;">Print / Save PDF</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
+<!--
+============================================================
+FILE: style.css
+============================================================
+-->
+:root{
+  --bg:#0b1220; --card:#111a2e; --muted:#93a0b4; --accent:#2dd4bf; --danger:#ef4444; --text:#e6eef8; --chip:#1e2a46; --chipActive:#334b7a;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,Segoe UI,Roboto,Arial}
+.container{max-width:1200px;margin:90px auto 40px;padding:0 16px}
+.topbar{position:fixed;top:0;left:0;right:0;height:64px;background:#0d1526aa;backdrop-filter:saturate(140%) blur(8px);display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid #1b2742;z-index:10}
+.brand{font-weight:700;letter-spacing:.3px}
+.timer{font-feature-settings:"tnum" on; font-variant-numeric: tabular-nums; background:#15203b;padding:6px 10px;border-radius:8px}
+.card{background:var(--card);padding:20px;border:1px solid #1b2742;border-radius:14px;box-shadow:0 10px 24px #00000033}
+.hidden{display:none}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+label{color:#c8d5ea}
+input[type=text],input[type=email],input[type=tel]{background:#0f1830;border:1px solid #243357;color:var(--text);padding:10px;border-radius:10px}
+input[type=checkbox]{transform:translateY(1px)}
+.btn{background:#1c2a4d;border:1px solid #2a3b67;color:var(--text);padding:10px 14px;border-radius:10px;cursor:pointer}
+.btn:hover{filter:brightness(1.1)}
+.btn.primary{background:var(--accent);border-color:#1aa899;color:#06251f}
+.btn.danger{background:var(--danger);border-color:#b91c1c;color:#fff}
+.btn.full{width:100%}
+.muted{color:var(--muted)}
+.sm{font-size:.9rem}.xs{font-size:.8rem}
+
+.layout{display:grid;grid-template-columns:300px 1fr;gap:16px}
+.sidebar{display:flex;flex-direction:column;gap:16px}
+.panel{background:var(--card);padding:12px;border:1px solid #1b2742;border-radius:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--chip);padding:6px 10px;border-radius:999px;cursor:pointer;border:1px solid #2a3b67}
+.chip.active{background:var(--chipActive)}
+.palette{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.pill{border-radius:8px;background:#0f1830;border:1px solid #243357;padding:8px;text-align:center;cursor:pointer}
+.pill.ans{background:#173a2d;border-color:#1b8f6b}
+.pill.current{outline:2px solid var(--accent)}
+.pill.nv{opacity:.6}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.legend .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 6px 0 0}
+.legend .answered{background:#1b8f6b}
+.legend .current{background:var(--accent)}
+.legend .not-visited{background:#243357}
+
+.workspace{display:flex;flex-direction:column;gap:16px}
+.qhead{display:flex;align-items:center;justify-content:space-between}
+#questionBox .q{display:flex;flex-direction:column;gap:14px}
+.options{display:grid;gap:10px}
+.option{display:flex;gap:10px;align-items:flex-start;background:#0f1830;border:1px solid #243357;padding:10px;border-radius:10px;cursor:pointer}
+.option input{margin-top:4px}
+.qmeta{color:#9fb1d6}
+.actions{margin-top:8px}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .grid-2{grid-template-columns:1fr}
+}
+
+/* Security hardening */
+body.noselect{user-select:none}
+
+/* Print */
+@media print{.topbar,.sidebar,#submitBtn{display:none} .container{margin:0} body{background:#fff;color:#000}}
+
+
+<!--
+============================================================
+FILE: app.js
+============================================================
+-->
+// ========= Configuration =========
+const TEST_DURATION_MIN = 60; // minutes
+const MAX_VIOLATIONS = 3;     // after this, auto-submit
+
+// ========= State =========
+let questions = [];            // loaded from questions.json
+let currentIndex = 0;
+let answers = {};              // { qid: optionIndex }
+let timerSeconds = TEST_DURATION_MIN * 60;
+let timerInterval = null;
+let subjectFilter = 'All';
+let violations = 0;
+let student = null;            // {name,email,mobile,roll}
+
+// ========= Helpers =========
+const $ = (sel)=>document.querySelector(sel);
+const $$ = (sel)=>document.querySelectorAll(sel);
+function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
+function formatTime(s){const m=Math.floor(s/60).toString().padStart(2,'0'); const sec=(s%60).toString().padStart(2,'0'); return `${m}:${sec}`}
+function inFullscreen(){return document.fullscreenElement || document.webkitFullscreenElement}
+
+// ========= Registration =========
+$('#registerForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  student = {
+    name: $('#name').value.trim(),
+    email: $('#email').value.trim(),
+    mobile: $('#mobile').value.trim(),
+    roll: $('#roll').value.trim()
+  };
+
+  // Go fullscreen
+  const root = document.documentElement;
+  if(root.requestFullscreen){await root.requestFullscreen()} else if(root.webkitRequestFullscreen){root.webkitRequestFullscreen()}
+
+  // Security: disable selection & context menu
+  document.body.classList.add('noselect');
+  document.addEventListener('contextmenu', (e)=>e.preventDefault());
+  document.addEventListener('copy', flagViolation);
+  document.addEventListener('paste', flagViolation);
+  document.addEventListener('keydown', (e)=>{
+    if((e.ctrlKey||e.metaKey) && ['c','v','x','s','p'].includes(e.key.toLowerCase())){e.preventDefault(); flagViolation();}
+  });
+  document.addEventListener('visibilitychange', ()=>{ if(document.hidden){ flagViolation(); }});
+  window.addEventListener('blur', ()=>flagViolation());
+  document.addEventListener('fullscreenchange', ()=>{ if(!inFullscreen()){ flagViolation(); }});
+
+  // Save student to DB
+  try{
+    await fetch('api/save_student.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(student)});
+  }catch(err){ console.warn('save_student failed (dev mode ok):', err); }
+
+  // Load questions
+  const res = await fetch('questions.json');
+  const all = await res.json();
+  questions = balanceAndShuffle(all);
+  renderSubjects(all);
+
+  $('#registerSection').classList.add('hidden');
+  $('#testSection').classList.remove('hidden');
+  currentIndex = 0;
+  renderQuestion();
+  renderPalette();
+  startTimer();
+});
+
+function balanceAndShuffle(all){
+  // Keep order mixed but balanced by subject
+  const map = all.reduce((acc,q)=>{(acc[q.subject]??=[]).push(q);return acc},{})
+  Object.values(map).forEach(shuffle)
+  const buckets = Object.keys(map)
+  const out = []
+  let added = true
+  while(added){
+    added = false
+    for(const s of buckets){
+      const q = map[s].shift()
+      if(q){ out.push(q); added = true }
+    }
+  }
+  return out
+}
+
+// ========= Timer =========
+function startTimer(){
+  timerSeconds = TEST_DURATION_MIN * 60;
+  updateTimerUI();
+  clearInterval(timerInterval);
+  timerInterval = setInterval(()=>{
+    timerSeconds--; updateTimerUI();
+    if(timerSeconds<=0){ clearInterval(timerInterval); submitTest(true); }
+  },1000);
+}
+function updateTimerUI(){ $('#timer').textContent = formatTime(timerSeconds); }
+
+// ========= Security =========
+function flagViolation(){
+  violations++;
+  $('#violationInfo').textContent = `Security Violations: ${violations}`;
+  if(violations>=MAX_VIOLATIONS){ submitTest(true); }
+}
+
+// ========= Rendering =========
+function renderSubjects(all){
+  const subjects = ['All',...Array.from(new Set(all.map(q=>q.subject)))];
+  const chips = $('#subjectChips'); chips.innerHTML = '';
+  subjects.forEach(s=>{
+    const b = document.createElement('button'); b.className = 'chip'+(s===subjectFilter?' active':''); b.textContent = s; b.onclick=()=>{subjectFilter=s; document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active')); b.classList.add('active'); renderPalette(); const idx = questions.findIndex(q=>subjectFilter==='All' || q.subject===subjectFilter); if(idx>-1){ currentIndex=idx; renderQuestion();}}
+    chips.appendChild(b);
+  })
+}
+
+function renderPalette(){
+  const pal = $('#palette'); pal.innerHTML = '';
+  questions.forEach((q,i)=>{
+    if(subjectFilter!=='All' && q.subject!==subjectFilter) return;
+    const b = document.createElement('button');
+    b.className = 'pill';
+    if(answers[q.id]!==undefined) b.classList.add('ans');
+    if(i===currentIndex) b.classList.add('current');
+    if(answers[q.id]===undefined && i!==currentIndex) b.classList.add('nv');
+    b.textContent = i+1; b.onclick = ()=>{currentIndex=i; renderQuestion(); renderPalette();};
+    pal.appendChild(b);
+  })
+}
+
+function renderQuestion(){
+  const q = questions[currentIndex];
+  if(!q) return;
+  $('#qMeta').innerHTML = `<div class="qmeta">Q ${currentIndex+1} / ${questions.length} • <b>${q.subject}</b></div>`;
+  const box = $('#questionBox');
+  box.innerHTML = '';
+  const wrap = document.createElement('div'); wrap.className='q';
+  const stem = document.createElement('div'); stem.innerHTML = q.question; wrap.appendChild(stem);
+  const opts = document.createElement('div'); opts.className='options';
+  q.options.forEach((opt,idx)=>{
+    const row = document.createElement('label'); row.className = 'option';
+    const input = document.createElement('input'); input.type='radio'; input.name='opt'; input.value=idx; input.checked = answers[q.id]===idx; input.onchange = ()=>{answers[q.id]=idx; renderPalette(); saveProgress();};
+    const span = document.createElement('div'); span.innerHTML = opt;
+    row.appendChild(input); row.appendChild(span); opts.appendChild(row);
+  })
+  wrap.appendChild(opts);
+  box.appendChild(wrap);
+
+  $('#prevBtn').onclick = ()=>{ currentIndex = Math.max(0,currentIndex-1); renderQuestion(); renderPalette();}
+  $('#nextBtn').onclick = ()=>{ currentIndex = Math.min(questions.length-1,currentIndex+1); renderQuestion(); renderPalette();}
+  $('#submitBtn').onclick = ()=>submitTest(false);
+}
+
+function saveProgress(){
+  const payload = {student, answers, ts: Date.now()};
+  try{ localStorage.setItem('jee_progress', JSON.stringify(payload)); }catch{}
+}
+
+// ========= Submit =========
+function submitTest(forced){
+  clearInterval(timerInterval);
+  // Score
+  let correct=0; let attempted=0;
+  questions.forEach(q=>{ if(answers[q.id]!==undefined){ attempted++; if(answers[q.id]===q.answer){ correct++; } }});
+  const score = correct; // 1 mark each; adjust if needed
+  const timeTaken = TEST_DURATION_MIN*60 - timerSeconds;
+
+  // Show result
+  $('#testSection').classList.add('hidden');
+  $('#resultSection').classList.remove('hidden');
+  $('#resultSummary').innerHTML = `
+    <p><b>Name:</b> ${student?.name || ''}</p>
+    <p><b>Email:</b> ${student?.email || ''}</p>
+    <p><b>Mobile:</b> ${student?.mobile || ''}</p>
+    <hr/>
+    <p><b>Attempted:</b> ${attempted}/${questions.length}</p>
+    <p><b>Correct:</b> ${correct}</p>
+    <p><b>Score:</b> ${score}</p>
+    <p><b>Time Taken:</b> ${Math.floor(timeTaken/60)}m ${timeTaken%60}s</p>
+    <p><b>Security Violations:</b> ${violations}${forced? ' (Auto-submitted)':''}</p>
+  `;
+
+  // Save result to DB
+  const resultPayload = {student, score, attempted, correct, timeTaken, violations, answers};
+  fetch('api/save_result.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(resultPayload)}).catch(err=>console.warn('save_result failed (dev mode ok):',err));
+
+  // Exit fullscreen
+  if(document.exitFullscreen){document.exitFullscreen().catch(()=>{})}
+}
+
+
+// ========= Boot =========
+window.addEventListener('load',()=>{
+  // restore (optional)
+  try{
+    const saved = JSON.parse(localStorage.getItem('jee_progress')||'null');
+    if(saved){ student = saved.student; answers = saved.answers || {}; }
+  }catch{}
+});
+
+
+<!--
+============================================================
+FILE: questions.json
+(Note: 100 questions total: 34 Physics, 33 Chemistry, 33 Maths)
+Fields: id, subject, question (HTML allowed), options[4], answer (0-3)
+============================================================
+-->
+[
+  {"id":1,"subject":"Physics","question":"What is the dimensional formula of Force?","options":["MLT<sup>-2</sup>","ML<sup>2</sup>T<sup>-2</sup>","M<sup>2</sup>LT<sup>-1</sup>","MLT"],"answer":0},
+  {"id":2,"subject":"Physics","question":"If a car moves with uniform acceleration from rest and covers 100 m in 5 s, its acceleration is (m/s²)?","options":["4","8","20","40"],"answer":0},
+  {"id":3,"subject":"Physics","question":"Work done in moving a charge in an electric field from A to B depends on:","options":["Path followed","Only initial and final points","Speed of charge","Mass of charge"],"answer":1},
+  {"id":4,"subject":"Physics","question":"Escape velocity from a planet of mass M and radius R is proportional to:","options":["\u221A(M/R)","M/R^2","R/M","\u221A(R/M)"],"answer":0},
+  {"id":5,"subject":"Physics","question":"The focal length of a convex lens is 20 cm. Its power is:","options":["+5 D","+2.5 D","-5 D","-2.5 D"],"answer":1},
+  {"id":6,"subject":"Physics","question":"In SHM, displacement x = A sin(\u03C9t + \u03C6). The velocity is maximum when:","options":["x = 0","x = A","x = A/2","x = -A"],"answer":0},
+  {"id":7,"subject":"Physics","question":"The magnetic field at the center of a circular loop of radius R carrying current I is:","options":["\u03BC<sub>0</sub>I/2R","\u03BC<sub>0</sub>I/4\u03C0R","\u03BC<sub>0</sub>IR/2","\u03BC<sub>0</sub>I/\nR^2"],"answer":0},
+  {"id":8,"subject":"Physics","question":"A satellite near Earth has orbital speed v. Its kinetic energy is:","options":["(1/2)mv^2","GMm/2R","GMm/R","Zero"],"answer":1},
+  {"id":9,"subject":"Physics","question":"The de-Broglie wavelength \u03BB of a particle of momentum p is:","options":["h/p","hp","p/h","h\n p"],"answer":0},
+  {"id":10,"subject":"Physics","question":"For a logic gate with output Y = A\u22C1B (A OR B), the truth table has output 0 when:","options":["A=0,B=0","A=0,B=1","A=1,B=0","A=1,B=1"],"answer":0},
+  {"id":11,"subject":"Physics","question":"The emf induced in a coil rotating in a uniform magnetic field is maximum when the plane of coil is:","options":["Parallel to B","Perpendicular to B","At 45° to B","Independent of orientation"],"answer":0},
+  {"id":12,"subject":"Physics","question":"If temperature of a black body increases, peak wavelength shifts according to:","options":["Wien's law","Stefan's law","Planck's law","Kirchhoff's law"],"answer":0},
+  {"id":13,"subject":"Physics","question":"Capacitance of a parallel plate capacitor is C. If dielectric of constant k fills the gap, new capacitance is:","options":["kC","C/k","k^2 C","C"],"answer":0},
+  {"id":14,"subject":"Physics","question":"In photoelectric effect, stopping potential depends on:","options":["Frequency of light","Intensity","Work function only","Area of cathode"],"answer":0},
+  {"id":15,"subject":"Physics","question":"Two resistors 2\u03A9 and 3\u03A9 in series across 10V. Power in 3\u03A9 is (W):","options":["12","10","6","4"],"answer":2},
+  {"id":16,"subject":"Physics","question":"For a prism, the condition for minimum deviation occurs when:","options":["Angle of incidence = angle of emergence","Refractive index is minimum","Apex angle is small","Ray grazes the surface"],"answer":0},
+  {"id":17,"subject":"Physics","question":"Relativistic mass m varies with speed v as:","options":["m = m<sub>0</sub>/\u221A(1-v^2/c^2)","m = m<sub>0</sub>(1-v^2/c^2)","m = m<sub>0</sub>\u221A(1-v^2/c^2)","Independent of v"],"answer":0},
+  {"id":18,"subject":"Physics","question":"The condition for constructive interference: path difference =","options":["n\u03BB","(2n+1)\u03BB/2","(2n+1)\u03BB","\u03BB/4"],"answer":0},
+  {"id":19,"subject":"Physics","question":"Unit of permeability \u03BC<sub>0</sub>:","options":["N A<sup>-2</sup>","T m A<sup>-1</sup>","H m<sup>-1</sup>","All are equivalent"],"answer":3},
+  {"id":20,"subject":"Physics","question":"In a transistor in active region, which junction is forward biased?","options":["Emitter-base","Collector-base","Both","None"],"answer":0},
+  {"id":21,"subject":"Physics","question":"Velocity of sound in a gas is proportional to:","options":["\u221A(T)","T","1/T","\u221A(1/T)"],"answer":0},
+  {"id":22,"subject":"Physics","question":"A body executes SHM with amplitude A. Its potential energy equals kinetic energy when x =","options":["A/\u221A2","A","0","A/2"],"answer":0},
+  {"id":23,"subject":"Physics","question":"Moment of inertia of a thin rod about an axis through its center and perpendicular to length L:","options":["ML^2/12","ML^2/3","ML^2/2","(2/5)MR^2"],"answer":0},
+  {"id":24,"subject":"Physics","question":"For hydrogen atom Bohr model, radius of nth orbit is proportional to:","options":["n^2","n","1/n","1/n^2"],"answer":0},
+  {"id":25,"subject":"Physics","question":"The Q of a resonance circuit indicates:","options":["Sharpness of resonance","Power factor","Frequency shift","Bandwidth only"],"answer":0},
+  {"id":26,"subject":"Physics","question":"Dimensional formula of Planck constant h:","options":["ML^2T<sup>-1</sup>","MLT<sup>-1</sup>","MT<sup>-2</sup>","M^0L^0T^0"],"answer":0},
+  {"id":27,"subject":"Physics","question":"If two springs of constants k and k are in parallel, equivalent spring constant is:","options":["2k","k/2","k","k/4"],"answer":0},
+  {"id":28,"subject":"Physics","question":"For a simple pendulum, small-angle time period T is proportional to:","options":["\u221A(L)","L","1/\u221A(L)","Independent of L"],"answer":0},
+  {"id":29,"subject":"Physics","question":"P-V diagram area under curve gives:","options":["Work done","Heat","Internal energy","Entropy"],"answer":0},
+  {"id":30,"subject":"Physics","question":"Electron drift velocity increases when:","options":["Electric field increases","Temperature increases in metal","Resistivity decreases","Cross-section increases"],"answer":0},
+  {"id":31,"subject":"Physics","question":"Binding energy per nucleon is maximum around:","options":["Fe","U","He","H"],"answer":0},
+  {"id":32,"subject":"Physics","question":"Critical angle occurs when light goes from:","options":["Denser to rarer medium","Rarer to denser","Vacuum to glass","Air to vacuum"],"answer":0},
+  {"id":33,"subject":"Physics","question":"Unit of electric flux is:","options":["N m^2 C<sup>-1</sup>","C m<sup>-2</sup>","V m","T m^2"],"answer":0},
+  {"id":34,"subject":"Physics","question":"For a PN junction under reverse bias, current is mainly due to:","options":["Minority carriers","Majority carriers","Drift of holes only","Diffusion only"],"answer":0},
+
+  {"id":101,"subject":"Chemistry","question":"Hybridization of carbon in methane (CH<sub>4</sub>) is:","options":["sp","sp<sup>2</sup>","sp<sup>3</sup>","sp<sup>3</sup>d"],"answer":2},
+  {"id":102,"subject":"Chemistry","question":"Which has highest electronegativity?","options":["F","Cl","O","N"],"answer":0},
+  {"id":103,"subject":"Chemistry","question":"pH of 10<sup>-3</sup> M HCl is approximately:","options":["3","11","1","7"],"answer":0},
+  {"id":104,"subject":"Chemistry","question":"Rate law for a first order reaction is:","options":["r = k[A]","r = k[A]^2","r = k","r = k[A][B]"],"answer":0},
+  {"id":105,"subject":"Chemistry","question":"In periodic table, atomic radius generally:","options":["Decreases across a period","Increases across a period","Constant","Random"],"answer":0},
+  {"id":106,"subject":"Chemistry","question":"The gas that shows highest deviation from ideal behavior at high pressure:","options":["NH<sub>3</sub>","He","H<sub>2</sub>","Ne"],"answer":0},
+  {"id":107,"subject":"Chemistry","question":"Avogadro number is:","options":["6.022\u00D710<sup>23</sup>","3.14","9.8","1.6\u00D710<sup>-19</sup>"],"answer":0},
+  {"id":108,"subject":"Chemistry","question":"In electrochemistry, E = E° - (0.0591/n) log Q is:","options":["Nernst equation","Arrhenius equation","van't Hoff equation","Raoult's law"],"answer":0},
+  {"id":109,"subject":"Chemistry","question":"Which has strongest hydrogen bonding?","options":["HF","HCl","HI","HBr"],"answer":0},
+  {"id":110,"subject":"Chemistry","question":"Order of basicity in amines (aqueous):","options":["2° > 1° > 3°","3° > 2° > 1°","1° > 2° > 3°","Equal"],"answer":0},
+  {"id":111,"subject":"Chemistry","question":"Osmotic pressure is a colligative property because it depends on:","options":["Number of solute particles","Nature of solute","Solvent type only","Temperature only"],"answer":0},
+  {"id":112,"subject":"Chemistry","question":"IUPAC name of CH<sub>3</sub>-CH<sub>2</sub>-OH is:","options":["Methanol","Ethanol","Propanol","Ethanal"],"answer":1},
+  {"id":113,"subject":"Chemistry","question":"In d-block elements, the differentiating electron enters:","options":["(n-1)d","ns","np","f"],"answer":0},
+  {"id":114,"subject":"Chemistry","question":"The monomer of PVC is:","options":["Vinyl chloride","Styrene","Ethene","Acrylonitrile"],"answer":0},
+  {"id":115,"subject":"Chemistry","question":"Which is a Lewis acid?","options":["BF<sub>3</sub>","NH<sub>3</sub>","OH<sup>-</sup>","Cl<sup>-</sup>"],"answer":0},
+  {"id":116,"subject":"Chemistry","question":"In coordination compound [Cu(NH<sub>3</sub>)<sub>4</sub>]SO<sub>4</sub>, the coordination number of Cu is:","options":["2","4","6","8"],"answer":1},
+  {"id":117,"subject":"Chemistry","question":"Which of the following shows maximum conductivity?","options":["0.1 M NaCl","0.001 M NaCl","0.01 M NaCl","Pure water"],"answer":0},
+  {"id":118,"subject":"Chemistry","question":"Order of acid strength:","options":["HCl > HBr > HI","HI > HBr > HCl","HF > HCl > HBr","HCl = HI > HBr"],"answer":1},
+  {"id":119,"subject":"Chemistry","question":"The geometry of BF<sub>3</sub> is:","options":["Trigonal planar","Tetrahedral","Linear","Trigonal pyramidal"],"answer":0},
+  {"id":120,"subject":"Chemistry","question":"Which is oxidizing agent in reaction: Zn + CuSO<sub>4</sub> -> ZnSO<sub>4</sub> + Cu?","options":["Zn","CuSO<sub>4</sub>","Cu","SO<sub>4</sub><sup>2-</sup>"],"answer":1},
+  {"id":121,"subject":"Chemistry","question":"The order of boiling points: alkanes, alcohols, ethers (similar mass):","options":["Alcohols > Ethers > Alkanes","Alkanes > Alcohols > Ethers","Ethers > Alcohols > Alkanes","Alkanes > Ethers > Alcohols"],"answer":0},
+  {"id":122,"subject":"Chemistry","question":"Which is NOT an ideal buffer pair?","options":["CH<sub>3</sub>COOH/CH<sub>3</sub>COO<sup>-</sup>","H<sub>2</sub>CO<sub>3</sub>/HCO<sub>3</sub><sup>-</sup>","HCl/Cl<sup>-</sup>","NH<sub>4</sub><sup>+</sup>/NH<sub>3</sub>"],"answer":2},
+  {"id":123,"subject":"Chemistry","question":"Which has maximum lattice energy?","options":["MgO","NaCl","KBr","CsI"],"answer":0},
+  {"id":124,"subject":"Chemistry","question":"In a galvanic cell, electrons flow from:","options":["Anode to cathode","Cathode to anode","Salt bridge to anode","Electrolyte to electrode"],"answer":0},
+  {"id":125,"subject":"Chemistry","question":"Which statement is true for adsorption?","options":["Exothermic","Endothermic","\u0394H = 0","Independent of temp"],"answer":0},
+  {"id":126,"subject":"Chemistry","question":"Order of reactivity towards SN1:","options":["3° > 2° > 1°","1° > 2° > 3°","2° > 3° > 1°","Equal"],"answer":0},
+  {"id":127,"subject":"Chemistry","question":"Kohlrausch law relates to:","options":["Molar conductivity at infinite dilution","Rate of reaction","Surface tension","Phase rule"],"answer":0},
+  {"id":128,"subject":"Chemistry","question":"In the van der Waals equation, 'a' corrects for:","options":["Intermolecular attraction","Molecular volume","Temperature effect","Pressure measurement"],"answer":0},
+  {"id":129,"subject":"Chemistry","question":"Which ore is concentrated by froth flotation?","options":["Sulphide ores","Oxide ores","Halide ores","Nitrates"],"answer":0},
+  {"id":130,"subject":"Chemistry","question":"The oxidizing agent in KMnO<sub>4</sub> is:","options":["MnO<sub>4</sub><sup>-</sup>","K<sup>+</sup>","H<sub>2</sub>O","MnO<sub>2</sub>"],"answer":0},
+  {"id":131,"subject":"Chemistry","question":"The product of Cannizzaro reaction is:","options":["Alcohol + carboxylate","Alkene","Acid chloride","Ketone"],"answer":0},
+  {"id":132,"subject":"Chemistry","question":"Which is NOT aromatic by Huckel rule?","options":["Cyclobutadiene","Benzene","Cyclopentadienyl anion","Naphthalene"],"answer":0},
+  {"id":133,"subject":"Chemistry","question":"Which has sp<sup>2</sup> hybridized carbon?","options":["Alkene","Alkane","Alkyne","Cycloalkane"],"answer":0},
+
+  {"id":201,"subject":"Maths","question":"If f(x)=x^2, then f'(x)=","options":["2x","x","x^2","1"],"answer":0},
+  {"id":202,"subject":"Maths","question":"\u222B 0 to 1 of x dx =","options":["1/2","1","0","2"],"answer":0},
+  {"id":203,"subject":"Maths","question":"The roots of x^2-5x+6=0 are:","options":["2,3","-2, -3","1,6","0,6"],"answer":0},
+  {"id":204,"subject":"Maths","question":"\u03C0 radians equals:","options":["180°","90°","360°","45°"],"answer":0},
+  {"id":205,"subject":"Maths","question":"If A is a 2x2 identity matrix, det(A)=","options":["1","0","2","-1"],"answer":0},
+  {"id":206,"subject":"Maths","question":"The derivative of sin x is:","options":["cos x","-cos x","sin x","-sin x"],"answer":0},
+  {"id":207,"subject":"Maths","question":"Limit x->0 (sin x)/x =","options":["1","0","\u221E","Not defined"],"answer":0},
+  {"id":208,"subject":"Maths","question":"The binomial coefficient C(n,0) equals:","options":["1","n","0","n!"],"answer":0},
+  {"id":209,"subject":"Maths","question":"Slope of line y=3x+2 is:","options":["3","2","-3","-2"],"answer":0},
+  {"id":210,"subject":"Maths","question":"If log<sub>10</sub> x = 2 then x =","options":["100","10","2","1000"],"answer":0},
+  {"id":211,"subject":"Maths","question":"Mean of numbers 2,4,6,8 is:","options":["5","6","4","7"],"answer":1},
+  {"id":212,"subject":"Maths","question":"If a GP has first term 2 and ratio 3, 3rd term is:","options":["18","6","54","12"],"answer":0},
+  {"id":213,"subject":"Maths","question":"Equation of a circle with center at origin and radius r:","options":["x^2+y^2=r^2","x^2-y^2=r","x+y=r","xy=r^2"],"answer":0},
+  {"id":214,"subject":"Maths","question":"\u222B e^x dx =","options":["e^x + C","x e^x","\u221Ae^x","C"],"answer":0},
+  {"id":215,"subject":"Maths","question":"If A and B are independent, P(A\u2229B)=","options":["P(A)P(B)","P(A)+P(B)","P(A)/P(B)","1"],"answer":0},
+  {"id":216,"subject":"Maths","question":"If tan \u03B8 = 1, then \u03B8 =","options":["45°","30°","60°","90°"],"answer":0},
+  {"id":217,"subject":"Maths","question":"The term independent of x in (x+1/x)^2 is:","options":["2","0","1","x"],"answer":0},
+  {"id":218,"subject":"Maths","question":"If |x| = 3, then x =","options":["3 or -3","3 only","-3 only","0"],"answer":0},
+  {"id":219,"subject":"Maths","question":"The value of \u221A(49) is:","options":["7","\u00B17","49","14"],"answer":0},
+  {"id":220,"subject":"Maths","question":"If vectors a and b are perpendicular, a\u22C5b =","options":["0","1","|a||b|","-1"],"answer":0},
+  {"id":221,"subject":"Maths","question":"General solution of sin x = 0 is:","options":["x = n\u03C0","x = (2n+1)\u03C0/2","x = n\u03C0/2","x = 2n\u03C0"],"answer":0},
+  {"id":222,"subject":"Maths","question":"If a line is parallel to x-axis, its slope is:","options":["0","\u221E","1","-1"],"answer":0},
+  {"id":223,"subject":"Maths","question":"The value of (a+b)^2 is:","options":["a^2+2ab+b^2","a^2-b^2","a^2+ab+b^2","a^2-b^2+2ab"],"answer":0},
+  {"id":224,"subject":"Maths","question":"If matrix A has size 2x3 and B has 3x2, then AB has size:","options":["2x2","3x3","2x3","3x2"],"answer":0},
+  {"id":225,"subject":"Maths","question":"d/dx (ln x) =","options":["1/x","x","ln x","0"],"answer":0},
+  {"id":226,"subject":"Maths","question":"Sum of first n natural numbers is:","options":["n(n+1)/2","n^2","n(n-1)/2","n"],"answer":0},
+  {"id":227,"subject":"Maths","question":"If a complex number z = a+ib, then |z| =","options":["\u221A(a^2+b^2)","a^2+b^2","a+b","\u221A(a+b)"],"answer":0},
+  {"id":228,"subject":"Maths","question":"If dy/dx = 0, then y is:","options":["Constant","Increasing","Decreasing","Zero"],"answer":0},
+  {"id":229,"subject":"Maths","question":"If a parabola y = x^2 shifts 2 units up, new equation is:","options":["y = x^2 + 2","y = x^2 - 2","y = (x+2)^2","y = (x-2)^2"],"answer":0},
+  {"id":230,"subject":"Maths","question":"If A^T = A, then A is:","options":["Symmetric","Skew-symmetric","Orthogonal","Identity"],"answer":0},
+  {"id":231,"subject":"Maths","question":"If n(A)=10, n(B)=15 and n(A\u2229B)=5, then n(A\u222AB)=","options":["20","25","15","10"],"answer":0},
+  {"id":232,"subject":"Maths","question":"If a polynomial has a factor (x-2), then f(2)=","options":["0","2","-2","1"],"answer":0},
+  {"id":233,"subject":"Maths","question":"If P(A)=0.6, P(B)=0.5 and A,B independent, P(A\u2229B)=","options":["0.3","0.1","0.5","1.1"],"answer":0}
+]
+
+<!--
+The list above contains 100 items in total: IDs 1–34 (Physics), 101–133 (Chemistry), 201–233 (Maths) = 34 + 33 + 33.
+You can replace questions with your own in the same schema.
+-->
+
+
+<!--
+============================================================
+FILE: api/save_student.php
+============================================================
+-->
+<?php
+header('Content-Type: application/json');
+$data = json_decode(file_get_contents('php://input'), true);
+try{
+  $pdo = new PDO('mysql:host=localhost;dbname=jee_test;charset=utf8mb4','root','');
+  $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+  $stmt = $pdo->prepare('INSERT INTO students(name,email,mobile,roll) VALUES (?,?,?,?)');
+  $stmt->execute([$data['name']??'', $data['email']??'', $data['mobile']??'', $data['roll']??'']);
+  echo json_encode(['ok'=>true]);
+}catch(Exception $e){ http_response_code(500); echo json_encode(['ok'=>false,'error'=>$e->getMessage()]); }
+
+/* Security tip: Restrict CORS to your domain or serve from same origin. */
+?>
+
+<!--
+============================================================
+FILE: api/save_result.php
+============================================================
+-->
+<?php
+header('Content-Type: application/json');
+$data = json_decode(file_get_contents('php://input'), true);
+try{
+  $pdo = new PDO('mysql:host=localhost;dbname=jee_test;charset=utf8mb4','root','');
+  $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+  $stmt = $pdo->prepare('INSERT INTO results(name,email,mobile,roll,score,attempted,correct,time_taken,violations,answers_json) VALUES (?,?,?,?,?,?,?,?,?,?)');
+  $stmt->execute([
+    $data['student']['name']??'',
+    $data['student']['email']??'',
+    $data['student']['mobile']??'',
+    $data['student']['roll']??'',
+    intval($data['score']??0),
+    intval($data['attempted']??0),
+    intval($data['correct']??0),
+    intval($data['timeTaken']??0),
+    intval($data['violations']??0),
+    json_encode($data['answers']??[])
+  ]);
+  echo json_encode(['ok'=>true]);
+}catch(Exception $e){ http_response_code(500); echo json_encode(['ok'=>false,'error'=>$e->getMessage()]); }
+?>
+
+<!--
+============================================================
+FILE: database.sql (MySQL)
+============================================================
+-->
+-- Create database and tables
+CREATE DATABASE IF NOT EXISTS  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE jee_test;
+
+CREATE TABLE IF NOT EXISTS students (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  email VARCHAR(160) NOT NULL,
+  mobile VARCHAR(20) NOT NULL,
+  roll VARCHAR(60) NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS results (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  email VARCHAR(160) NOT NULL,
+  mobile VARCHAR(20) NOT NULL,
+  roll VARCHAR(60) NULL,
+  score INT NOT NULL,
+  attempted INT NOT NULL,
+  correct INT NOT NULL,
+  time_taken INT NOT NULL,
+  violations INT NOT NULL,
+  answers_json JSON,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Optional: index for faster analytics
+CREATE INDEX idx_results_email ON results(email);
+
+<!--
+============================================================
+NOTES (Security & Deployment)
+============================================================
+1) Serve all files from the same origin (e.g., Apache/Nginx + PHP). Place api/*.php on server.
+2) For "high security":
+   • Forced fullscreen; auto-submit on multiple violations (tab switch, blur, copy/paste, exit fullscreen).
+   • Right-click, copy/paste, common hotkeys blocked; visibilitychange logged.
+   • Shuffle questions and preserve progress in localStorage.
+   • Server should also validate: record IP, user-agent; limit multiple attempts per mobile/email.
+3) To run locally: import database.sql, update DB credentials in PHP.
+4) Adjust scoring or negative marking in app.js if needed.
+-->
